@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
 import yt_dlp
 import os
 import uuid
@@ -55,6 +55,14 @@ def extract():
         "file_id": file_id,
         "kpi": kpi,
     })
+
+
+@app.route("/download/<file_id>", methods=["GET"])
+def download(file_id):
+    file_path = os.path.join(DOWNLOAD_DIR, f"{file_id}.mp4")
+    if not os.path.exists(file_path):
+        return jsonify({"error": "Fichier introuvable. Il a peut-être expiré (service redémarré)."}), 404
+    return send_file(file_path, mimetype="video/mp4")
 
 
 if __name__ == "__main__":
